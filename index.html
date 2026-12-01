@@ -165,7 +165,7 @@
                         <div class="w-9 h-9 rounded-lg bg-fuchsia-950/90 border border-fuchsia-400/50 flex items-center justify-center text-fuchsia-300 text-base shrink-0 mt-0.5"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
                         <div>
                             <h3 class="text-fuchsia-300 font-black uppercase text-xs tracking-wide">Essenze, Totem &amp; Overdrive</h3>
-                            <p class="text-gray-300 mt-0.5">Hai <span class="text-white font-bold">3 slot essenza</span>: <strong class="text-white">1 essenza</strong> = Mini Totem (30%), <strong class="text-white">2 uguali o 2+1</strong> = Totem Normale (70%), <strong class="text-white">3 uguali</strong> = <span class="text-fuchsia-300 font-black">Overdrive</span> (consumabile per un <strong class="text-amber-300">Mega Totem 100%</strong>!), <strong class="text-cyan-300">3 diverse (1+1+1)</strong> = <strong class="text-white">Mega Croma Totem</strong> con tutti e 3 gli effetti! Un Totem dello stesso colore del <strong class="text-emerald-300">Bioma</strong> guadagna <strong class="text-white">+20%</strong> di efficacia.</p>
+                            <p class="text-gray-300 mt-0.5">Hai <span class="text-white font-bold">3 slot essenza</span>: <strong class="text-white">1 essenza</strong> = Mini Totem (35% effetto, 48% area/durata), <strong class="text-white">2 uguali o 2+1</strong> = Totem Normale (70% effetto, 75% area/durata), <strong class="text-white">3 uguali</strong> = <span class="text-fuchsia-300 font-black">Overdrive</span> (consumabile per un <strong class="text-amber-300">Mega Totem 100%</strong>!), <strong class="text-cyan-300">3 diverse (1+1+1)</strong> = <strong class="text-white">Mega Croma Totem</strong> con tutti e 3 gli effetti! Un Totem dello stesso colore del <strong class="text-emerald-300">Bioma</strong> guadagna <strong class="text-white">+20%</strong> di efficacia.</p>
                         </div>
                     </div>
 
@@ -367,7 +367,7 @@
         <div class="absolute inset-0 bg-gradient-to-b from-blue-950/55 via-slate-950/45 to-black/85 pointer-events-none"></div>
         <div class="absolute -top-10 left-1/4 w-80 h-56 bg-cyan-500/25 blur-3xl pointer-events-none animate-pulse"></div>
         <div class="absolute top-1/3 -left-12 w-64 h-64 bg-red-500/20 blur-3xl pointer-events-none animate-pulse" style="animation-delay: 0.7s;"></div>
-        <div class="absolute top-1/3 -right-12 w-64 h-64 bg-purple-500/25 blur-3xl pointer-events-none animate-pulse" style="animation-delay: 1.4s;"></div>
+        <div class="absolute top-1/3 -right-12 w-64 h-64 bg-sky-500/25 blur-3xl pointer-events-none animate-pulse" style="animation-delay: 1.4s;"></div>
         <div class="absolute bottom-16 left-1/3 w-72 h-44 bg-amber-500/20 blur-3xl pointer-events-none animate-pulse" style="animation-delay: 0.4s;"></div>
 
         <div id="shop-fx-layer" class="fixed inset-0 pointer-events-none z-[260] overflow-hidden"></div>
@@ -383,6 +383,9 @@
                     <h1 class="text-sm sm:text-2xl font-display font-black text-white uppercase leading-none sm:mt-1 m-0 drop-shadow-[0_0_10px_rgba(255,255,255,0.4)] truncate"><span class="sm:hidden">Abilità</span><span class="hidden sm:inline">Albero Abilità</span></h1>
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <button id="st-synergy-pill" type="button" onclick="ShopSystem.inspectSynergies(event)" class="st-synergy-pill flex items-center gap-1 px-2 py-1.5 rounded-xl text-[9px] sm:text-[10px] font-display font-black uppercase tracking-wider cursor-pointer transition-all active:scale-95">
+                        <i class="fa-solid fa-link"></i> <span id="st-synergy-txt">0/3</span>
+                    </button>
                     <div id="shop-coins-pill" class="flex items-center gap-1.5 sm:gap-2 bg-amber-950/80 border-2 border-yellow-400 px-2 sm:px-3 py-1.5 rounded-xl shadow-[0_3px_0_rgba(0,0,0,0.7),0_0_16px_rgba(250,204,21,0.4)]">
                         <i class="fa-solid fa-coins text-yellow-300 text-xs sm:text-2xl drop-shadow-[0_0_10px_rgba(250,204,21,1)]"></i>
                         <span id="shop-coins" class="text-yellow-200 font-display font-black text-sm sm:text-3xl tracking-wider leading-none">0</span>
@@ -413,7 +416,7 @@
             <div class="w-full flex flex-col gap-2 shrink-0 z-20 mt-1">
                 <div class="grid grid-cols-2 gap-2 w-full">
                     <button onclick="UIManager.showCollectedRelics()" class="btn-cyber bg-slate-950/85 border-2 border-purple-400/60 hover:border-purple-300 w-full min-h-[46px] sm:min-h-[48px] py-2.5 sm:py-3 text-xs sm:text-sm font-black text-purple-200 rounded-xl shadow-[0_0_15px_rgba(168,85,247,0.25)] flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer">
-                        <i class="fa-solid fa-gem text-purple-400"></i> Le Tue Reliquie
+                        <i class="fa-solid fa-gem text-purple-400"></i> <span><span class="shop-relics-prefix">Le Tue </span>Reliquie</span>
                     </button>
                     <button onclick="goToMainMenu()" class="btn-cyber bg-slate-950/85 border-2 border-gray-600/70 hover:border-gray-400 w-full min-h-[46px] sm:min-h-[48px] py-2.5 sm:py-3 text-xs sm:text-sm font-black text-gray-200 uppercase tracking-widest rounded-xl shadow-[0_0_12px_rgba(156,163,175,0.18)] flex items-center justify-center gap-2 transition-all active:scale-95 cursor-pointer">
                         <i class="fa-solid fa-bars"></i> Menu
@@ -580,7 +583,7 @@
                         </span>
                         <span id="inventoryPlayerSummary" class="text-[9px] sm:text-[10px] font-black text-cyan-100 bg-cyan-950/70 border border-cyan-400/45 px-2.5 py-0.5 rounded-md uppercase tracking-wider truncate">Piano 1 • Lv.1</span>
                     </div>
-                    <div id="inventoryMasteryPanel" class="grid grid-cols-2 gap-2 content-start lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar select-none"></div>
+                    <div id="inventoryMasteryPanel" class="grid grid-cols-1 gap-2 content-start lg:flex-1 lg:min-h-0 lg:overflow-y-auto custom-scrollbar select-none"></div>
                 </div>
 
                 <div id="inv-relics-section" class="bg-gradient-to-b from-purple-950/30 via-slate-950/90 to-black/95 border-2 border-purple-400/40 rounded-xl p-2.5 sm:p-3.5 flex flex-col shrink-0 lg:shrink lg:min-h-0 shadow-[inset_0_0_24px_rgba(0,0,0,0.7)]">
