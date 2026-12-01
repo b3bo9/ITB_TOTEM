@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="48%" r="55%">
+      <stop offset="0%" stop-color="#3b1d5e"/>
+      <stop offset="65%" stop-color="#1a0b2e"/>
+      <stop offset="100%" stop-color="#090514"/>
+    </radialGradient>
+    <linearGradient id="pillarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#c084fc"/>
+      <stop offset="50%" stop-color="#7e22ce"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <linearGradient id="coreGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#67e8f9"/>
+      <stop offset="100%" stop-color="#a855f7"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="18" fill="url(#bgGrad)"/>
+  <!-- Concentric resonance wave rings -->
+  <ellipse cx="64" cy="96" rx="48" ry="14" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-opacity="0.55" stroke-dasharray="8 4"/>
+  <ellipse cx="64" cy="96" rx="34" ry="9" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-opacity="0.75"/>
+  <!-- Second background pillar silhouette (+1 Totem hint) -->
+  <polygon points="84,92 104,92 100,50 88,50" fill="#4c1d95" stroke="#c084fc" stroke-width="1.5" opacity="0.82"/>
+  <polygon points="94,34 99,43 94,49 89,43" fill="#67e8f9" opacity="0.88"/>
+  <!-- Main Totem pedestal & carved shaft -->
+  <polygon points="28,104 82,104 76,92 34,92" fill="#3b0764" stroke="#d8b4fe" stroke-width="2"/>
+  <polygon points="38,92 72,92 67,44 43,44" fill="url(#pillarGrad)" stroke="#e9d5ff" stroke-width="2.2"/>
+  <!-- Runic channel on shaft -->
+  <path d="M55 52 L55 84 M49 62 L55 56 L61 62 M49 74 L55 80 L61 74" fill="none" stroke="#67e8f9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Crest crown -->
+  <polygon points="37,44 73,44 78,36 32,36" fill="#581c87" stroke="#f0abfc" stroke-width="2"/>
+  <!-- Floating crystal core -->
+  <polygon points="55,10 66,24 55,35 44,24" fill="url(#coreGrad)" stroke="#ffffff" stroke-width="1.8"/>
+  <circle cx="55" cy="24" r="14" fill="#38bdf8" opacity="0.22"/>
+</svg>

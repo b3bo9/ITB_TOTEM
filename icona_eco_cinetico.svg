@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="60%">
+      <stop offset="0%" stop-color="#0f293a"/>
+      <stop offset="55%" stop-color="#07131f"/>
+      <stop offset="100%" stop-color="#02050a"/>
+    </radialGradient>
+    <linearGradient id="goldFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="tealEcho" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#99f6e4"/>
+      <stop offset="55%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="dashStreak" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.1"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#fef08a" stop-opacity="1"/>
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="128" height="128" rx="18" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="48" fill="none" stroke="url(#goldFrame)" stroke-width="2.5" stroke-opacity="0.45"/>
+  <polygon points="64,12 110,38 110,90 64,116 18,90 18,38" fill="none" stroke="url(#goldFrame)" stroke-width="2" stroke-opacity="0.60"/>
+
+  <!-- Scia del Dash verso destra -->
+  <path d="M36,46 L86,42 L74,50 L98,64 L72,74 L84,84 L38,78 Z" fill="url(#dashStreak)" opacity="0.48"/>
+
+  <!-- Copia Spettrale al punto di partenza -->
+  <g filter="url(#glow)">
+    <path d="M40,34 C49,34 54,41 53,50 L58,76 L45,92 L35,92 L26,76 L31,50 C30,41 35,34 40,34 Z" fill="url(#tealEcho)" opacity="0.92"/>
+    <circle cx="42" cy="44" r="8.5" fill="#ccfbf1" stroke="#38bdf8" stroke-width="2"/>
+    <polygon points="40,42 48,44 41,47" fill="#042f2e"/>
+  </g>
+
+  <!-- Onda esplosiva e dardo cinetico di rilascio -->
+  <g filter="url(#glow)">
+    <circle cx="88" cy="64" r="17" fill="none" stroke="#ff5577" stroke-width="3" stroke-dasharray="7 4"/>
+    <circle cx="88" cy="64" r="10" fill="#fef08a" stroke="#f59e0b" stroke-width="2.2"/>
+    <polygon points="88,41 94,56 111,64 94,72 88,87 82,72 65,64 82,56" fill="#ffffff" opacity="0.95"/>
+  </g>
+</svg>

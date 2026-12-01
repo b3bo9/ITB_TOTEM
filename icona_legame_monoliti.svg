@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="lmBg" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#3b1d5e"/>
+      <stop offset="55%" stop-color="#170c2b"/>
+      <stop offset="100%" stop-color="#07050f"/>
+    </radialGradient>
+    <linearGradient id="lmBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="35%" stop-color="#fde047"/>
+      <stop offset="68%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#4ade80"/>
+    </linearGradient>
+    <linearGradient id="lmStone" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#64748b"/>
+      <stop offset="50%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="20" fill="url(#lmBg)"/>
+  <circle cx="64" cy="60" r="46" fill="none" stroke="#f59e0b" stroke-opacity="0.28" stroke-width="2" stroke-dasharray="6 5"/>
+  <!-- Energy arc connecting the two monoliths -->
+  <path d="M36 52 Q64 26 92 52" fill="none" stroke="url(#lmBeam)" stroke-width="7" stroke-linecap="round" opacity="0.45"/>
+  <path d="M36 52 L50 42 L64 56 L78 40 L92 52" fill="none" stroke="url(#lmBeam)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M36 52 L50 42 L64 56 L78 40 L92 52" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Left Totem (Red) -->
+  <polygon points="22,102 46,102 42,46 26,46" fill="url(#lmStone)" stroke="#f87171" stroke-width="2"/>
+  <rect x="18" y="96" width="32" height="10" rx="3" fill="#1e293b" stroke="#fb7185" stroke-width="1.6"/>
+  <polygon points="34,30 43,43 34,54 25,43" fill="#ff2a4b" stroke="#fff1f2" stroke-width="1.8"/>
+  <!-- Right Totem (Blue/Green) -->
+  <polygon points="82,102 106,102 102,46 86,46" fill="url(#lmStone)" stroke="#38bdf8" stroke-width="2"/>
+  <rect x="78" y="96" width="32" height="10" rx="3" fill="#1e293b" stroke="#38bdf8" stroke-width="1.6"/>
+  <polygon points="94,30 103,43 94,54 85,43" fill="#22d3ee" stroke="#ecfeff" stroke-width="1.8"/>
+  <!-- Central Resonance Star -->
+  <circle cx="64" cy="54" r="9" fill="#fef08a" opacity="0.35"/>
+  <polygon points="64,43 67,51 75,54 67,57 64,65 61,57 53,54 61,51" fill="#ffffff"/>
+</svg>

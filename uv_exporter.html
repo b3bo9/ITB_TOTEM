@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Into The Box — Studio Modelli 3D, Skin, Totem &amp; UV Atlas</title>
+<style>
+  :root {
+    --bg: #080d18;
+    --panel: #101828;
+    --border: #1e293b;
+    --accent: #38bdf8;
+    --accent2: #a78bfa;
+    --ok: #10b981;
+    --warn: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 11px 16px; background: var(--panel);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.3px;
+    color: var(--accent); margin-right: auto;
+  }
+  select, button, label.btn {
+    background: #1e293b; color: var(--text);
+    border: 1px solid #334155; border-radius: 8px;
+    padding: 7px 11px; font-size: 12.5px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  select:hover, button:hover, label.btn:hover { border-color: var(--accent); background: #263449; }
+  button.primary { background: #0284c7; border-color: #38bdf8; font-weight: 600; }
+  button.primary:hover { background: #0369a1; }
+  button.purple { background: #6d28d9; border-color: #a78bfa; font-weight: 600; }
+  button.purple:hover { background: #5b21b6; }
+  button.teal { background: #0f766e; border-color: #2dd4bf; font-weight: 600; }
+  button.teal:hover { background: #115e59; }
+  button.emerald { background: #047857; border-color: #34d399; font-weight: 600; }
+  button.emerald:hover { background: #065f46; }
+  main {
+    flex: 1; display: grid; grid-template-columns: 1.15fr 0.85fr;
+    gap: 14px; padding: 14px; min-height: 0;
+  }
+  @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .card-head {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    font-size: 13px; font-weight: 600;
+  }
+  .card-head .sub { margin-left: auto; color: var(--muted); font-weight: 400; font-size: 12px; }
+  .viewport-wrap { position: relative; flex: 1; min-height: 440px; background: radial-gradient(circle at 50% 45%, #172338 0%, #080d18 78%); }
+  #view3d { width: 100%; height: 100%; display: block; cursor: grab; }
+  #view3d:active { cursor: grabbing; }
+  .controls-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    padding: 10px 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted);
+  }
+  .controls-bar label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text); }
+  .uv-body {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px; gap: 12px;
+  }
+  #uvCanvas {
+    width: 100%; max-width: 512px; aspect-ratio: 1 / 1;
+    border-radius: 8px; border: 1px solid #334155; background: #0f172a;
+  }
+  .stats {
+    width: 100%; max-width: 512px; display: grid; grid-template-columns: repeat(2, 1fr);
+    gap: 8px; font-size: 12px; color: var(--muted);
+    background: #0b1120; padding: 10px 12px; border-radius: 8px; border: 1px solid #1e293b;
+  }
+  .stats strong { color: var(--text); }
+  .banner {
+    margin: 0 14px 12px; padding: 9px 14px; border-radius: 8px;
+    background: rgba(56, 189, 248, 0.10); border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 12px; color: #bae6fd; display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+  }
+  .drop-overlay {
+    position: fixed; inset: 0; background: rgba(2, 132, 199, 0.28);
+    backdrop-filter: blur(4px); border: 4px dashed #38bdf8;
+    display: none; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 700; color: #fff; z-index: 9999; pointer-events: none;
+  }
+  .drop-overlay.active { display: flex; }
+</style>
+</head>
+<body>
+
+<div id="dropOverlay" class="drop-overlay">Rilascia qui una texture (.PNG/.JPG) o un modello (.OBJ di Blender)</div>
+
+<header>
+  <h1>Into The Box — Studio Modelli 3D, Skin, Totem &amp; UV Atlas</h1>
+  <select id="modelSelect" title="Seleziona Skin, Totem, Nemico, Ambiente o Compagno"></select>
+  <label class="btn" style="border-color:#38bdf8;color:#bae6fd;" title="Carica una texture PNG/JPG modificata per questo modello">
+    Carica Skin/Texture (.PNG)
+    <input id="texFileInput" type="file" accept="image/*" style="display:none">
+  </label>
+  <label class="btn" style="border-color:#f59e0b;color:#fde68a;" title="Carica un file .OBJ modificato in Blender per questo modello">
+    Carica .OBJ (Blender)
+    <input id="objFileInput" type="file" accept=".obj" style="display:none">
+  </label>
+  <button id="btnResetTex" title="Ripristina la texture base del gioco per questo modello">Reset Texture</button>
+  <button id="btnResetObj" title="Ripristina il modello 3D base del gioco">Reset .OBJ</button>
+  <button id="btnDlObj" class="primary">Scarica .OBJ</button>
+  <button id="btnDlMtl">Scarica .MTL</button>
+  <button id="btnDlBaseTex" class="teal" title="Scarica la texture base 512x512 a colori reali del modello da modificare">Scarica Texture Base (.PNG)</button>
+  <button id="btnDlGuide" class="purple">Scarica Guida UV (.PNG)</button>
+  <button id="btnDlCustomJs" class="emerald" title="Esporta custom_models.js con modelli .OBJ e skin .PNG personalizzati">Scarica custom_models.js</button>
+</header>
+
+<main>
+  <section class="card">
+    <div class="card-head">
+      <span>Anteprima 3D Live (Modelli &amp; Texture Aggiornati dal Gioco)</span>
+      <span class="sub">Trascina per ruotare • Rotella per zoomare • Drop di .OBJ o .PNG ovunque</span>
+    </div>
+    <div class="viewport-wrap" id="viewportWrap">
+      <canvas id="view3d"></canvas>
+    </div>
+    <div class="controls-bar">
+      <label><input type="checkbox" id="chkRotate" checked> Auto-Rotazione</label>
+      <label><input type="checkbox" id="chkWire"> Wireframe 3D</label>
+      <label><input type="checkbox" id="chkWhite"> Tinta Neutra (#ffffff)</label>
+      <label><input type="checkbox" id="chkForceAllTex" checked> Applica atlas alle parti solide non luminose</label>
+      <button id="btnResetCam" style="margin-left:auto">Reset Camera</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <span>Mappa UV Atlas (512×512)</span>
+      <span class="sub" id="texStatusLabel">Atlas base del gioco</span>
+    </div>
+    <div class="uv-body">
+      <canvas id="uvCanvas" width="512" height="512"></canvas>
+      <div class="stats" id="statsBox"></div>
+    </div>
+    <div class="controls-bar">
+      <label><input type="checkbox" id="chkShowOverlay" checked> Griglia UV</label>
+      <label><input type="checkbox" id="chkShowLabels" checked> Nomi parti</label>
+      <label><input type="checkbox" id="chkGuideOnly"> Solo guida wireframe</label>
+    </div>
+  </section>
+</main>
+
+<div class="banner" id="fileNote">
+  <span><strong>Studio sincronizzato coi moduli live:</strong> include Skin, <strong>Totem Elementali</strong> (<code>totem_red/blue/green</code>), Nemici/Boss, Obelischi/Portali, Rocce Biomi e Compagni Reliquie. Esporta <code>.OBJ</code> + <code>Texture Base (.PNG)</code> + <code>Guida UV</code>, modifica e trascina qui (o in <code>modelli_3d_uv/modificati_blender/</code> + <code>CONVERTI_OBJ.bat</code>).</span>
+</div>
+
+<script src="js/three.min.js"></script>
+<script src="js/BufferGeometryUtils.js"></script>
+<script src="js/custom_models.js"></script>
+<script src="js/game/config.js"></script>
+<script>
+window.ATLAS_EXPORT_SIZE = 512;
+window.CUSTOM_MODELS = window.CUSTOM_MODELS || { skins: {}, enemies: {}, props: {} };
+window.CUSTOM_MODELS.skins = window.CUSTOM_MODELS.skins || {};
+window.CUSTOM_MODELS.enemies = window.CUSTOM_MODELS.enemies || {};
+window.CUSTOM_MODELS.props = window.CUSTOM_MODELS.props || {};
+window.CUSTOM_MODEL_TEXTURES = window.CUSTOM_MODEL_TEXTURES || { skins: {}, enemies: {}, props: {} };
+window.CUSTOM_MODEL_TEXTURES.skins = window.CUSTOM_MODEL_TEXTURES.skins || {};
+window.CUSTOM_MODEL_TEXTURES.enemies = window.CUSTOM_MODEL_TEXTURES.enemies || {};
+window.CUSTOM_MODEL_TEXTURES.props = window.CUSTOM_MODEL_TEXTURES.props || {};
+
+// Stub condiviso dagli shader dei moduli live (models.js / textures.js)
+const InteractiveGrassSystem = {
+  uniforms: {
+    uTime: { value: 0 },
+    uBloomActive: { value: 0.0 }
+  }
+};
+</script>
+<script src="js/game/uv_skins.js"></script>
+<script src="js/game/textures.js"></script>
+<script src="js/game/models.js"></script>
+<script>
+const ENEMY_COLORS = {
+  goblin: 0xffcc00, slime: 0xaa00ff, slime_mini: 0xcc33ff, orc: 0x5c4033,
+  skeleton_archer: 0xc2bcb0, pyromancer: 0xff4418, mage: 0x1d8cf8, dark_prophet: 0xff5500,
+  leaper: 0xaa22ff, fire_demon: 0xff4400, trapper: 0x18c4f0, crystal: 0xd946ef,
+  roller: 0xd97706, golem: 0x2e88c8, ring_walker: 0x383a46,
+  boss_red: 0x8b1e16, boss_blue: 0x1874b8, boss_green: 0x2d8a34
+};
+
+function bakeFullColorAtlasCanvas(model, size = 512) {
+  const prevSize = window.ATLAS_EXPORT_SIZE;
+  window.ATLAS_EXPORT_SIZE = size;
+  const out = document.createElement('canvas');
+  out.width = size; out.height = size;
+  const ctx = out.getContext('2d');
+
+  let srcTex = null;
+  if (model.kind === 'skin') {
+    delete ModelTextureFactory._skinCache[model.id + '_' + size];
+    srcTex = ModelTextureFactory.getSkinAtlas(model.id);
+  } else if (model.kind === 'prop') {
+    delete ModelTextureFactory._utilCache[model.id + '_' + size];
+    if (model.id === 'pet_box') delete ModelTextureFactory._utilCache['arcane_cube_128'];
+    srcTex = ModelTextureFactory.getUtility(model.id);
+  } else {
+    const key = model.outId;
+    delete ModelTextureFactory._partMapCache[key];
+    delete ModelTextureFactory._enemyCache[key + '_' + size];
+    srcTex = ModelTextureFactory.getEnemyAtlas(model.id, model.bossElement);
+  }
+
+  if (srcTex && srcTex.image) {
+    ctx.drawImage(srcTex.image, 0, 0, size, size);
+  }
+  window.ATLAS_EXPORT_SIZE = prevSize;
+  return out;
+}
+window.bakeFullColorAtlasCanvas = bakeFullColorAtlasCanvas;
+
+const StudioApp = {
+  models: [],
+  current: null,
+  activeTex: null,
+  activeImg: null,
+  isCustomTex: false,
+  customTexName: null,
+  currentExport: null,
+  activeTotem: null,
+  scene: null,
+  camera: null,
+  renderer: null,
+  holder: null,
+  yaw: 0.45,
+  pitch: 0.32,
+  dist: 115,
+  targetY: 20,
+  dragging: false,
+  lastX: 0,
+  lastY: 0,
+
+  init() {
+    this.models = ModelUVExporter.listModels();
+    const sel = document.getElementById('modelSelect');
+    const groups = {
+      skin:  document.createElement('optgroup'),
+      totem: document.createElement('optgroup'),
+      enemy: document.createElement('optgroup'),
+      prop:  document.createElement('optgroup'),
+      env:   document.createElement('optgroup'),
+      pet:   document.createElement('optgroup')
+    };
+    const counts = { skin: 0, totem: 0, enemy: 0, prop: 0, env: 0, pet: 0 };
+
+    this.models.forEach((m, idx) => {
+      const cat = m.category || (m.kind === 'skin' ? 'skin' : (m.kind === 'enemy' ? 'enemy' : 'prop'));
+      counts[cat] = (counts[cat] || 0) + 1;
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = m.label.replace(/^(Skin|Totem|Nemico|Oggetto|Ambiente|Compagno):\s*/i, '');
+      (groups[cat] || groups.prop).appendChild(opt);
+    });
+
+    groups.skin.label  = `Skin Giocatore (${counts.skin})`;
+    groups.totem.label = `Totem Elementali (${counts.totem})`;
+    groups.enemy.label = `Nemici & Boss (${counts.enemy})`;
+    groups.prop.label  = `Oggetti & Varianti Arena (${counts.prop})`;
+    groups.env.label   = `Ambiente Biomi 3D (${counts.env})`;
+    groups.pet.label   = `Compagni Reliquie (${counts.pet})`;
+
+    ['skin', 'totem', 'enemy', 'prop', 'env', 'pet'].forEach(k => {
+      if (counts[k] > 0) sel.appendChild(groups[k]);
+    });
+
+    const canvas3d = document.getElementById('view3d');
+    this.renderer = new THREE.WebGLRenderer({ canvas: canvas3d, antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.outputEncoding = THREE.sRGBEncoding;
+
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(42, 1, 0.5, 1000);
+    this.holder = new THREE.Group();
+    this.scene.add(this.holder);
+
+    this.scene.add(new THREE.HemisphereLight(0xe2e8f0, 0x1e293b, 1.05));
+    const key = new THREE.DirectionalLight(0xffffff, 1.15);
+    key.position.set(55, 90, 75);
+    this.scene.add(key);
+    const rim = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rim.position.set(-60, 40, -60);
+    this.scene.add(rim);
+
+    const grid = new THREE.GridHelper(120, 12, 0x334155, 0x1e293b);
+    this.scene.add(grid);
+
+    this.bindEvents();
+    this.resize();
+    this.selectModel(0);
+    this.updateCustomJsBadge();
+    this.loop();
+  },
+
+  updateCustomJsBadge() {
+    const mc = Object.keys(window.CUSTOM_MODELS.skins || {}).length
+      + Object.keys(window.CUSTOM_MODELS.enemies || {}).length
+      + Object.keys(window.CUSTOM_MODELS.props || {}).length;
+    const tc = Object.keys(window.CUSTOM_MODEL_TEXTURES.skins || {}).length
+      + Object.keys(window.CUSTOM_MODEL_TEXTURES.enemies || {}).length
+      + Object.keys(window.CUSTOM_MODEL_TEXTURES.props || {}).length;
+    const btn = document.getElementById('btnDlCustomJs');
+    btn.textContent = (mc > 0 || tc > 0)
+      ? `Scarica custom_models.js (${mc} OBJ, ${tc} PNG)`
+      : 'Scarica custom_models.js';
+  },
+
+  getOptsForCurrent() {
+    const m = this.current;
+    return {
+      size: m.size,
+      bossElement: m.bossElement,
+      texName: m.texName || (m.kind === 'skin' ? `skin_${m.id}.png` : (m.kind === 'prop' ? `prop_${m.id}.png` : `enemy_${m.outId}.png`))
+    };
+  },
+
+  bindEvents() {
+    const sel = document.getElementById('modelSelect');
+    sel.addEventListener('change', () => this.selectModel(Number(sel.value)));
+
+    ['chkWire', 'chkWhite', 'chkForceAllTex'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => this.rebuild3D());
+    });
+    ['chkShowOverlay', 'chkShowLabels', 'chkGuideOnly'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => this.renderUVCanvas());
+    });
+
+    document.getElementById('btnResetCam').addEventListener('click', () => {
+      this.yaw = 0.45; this.pitch = 0.32;
+      this.fitCamera();
+    });
+
+    document.getElementById('btnResetTex').addEventListener('click', () => {
+      if (!this.current) return;
+      const m = this.current;
+      if (m.kind === 'skin' && window.CUSTOM_MODEL_TEXTURES.skins) delete window.CUSTOM_MODEL_TEXTURES.skins[m.id];
+      else if (m.kind === 'prop' && window.CUSTOM_MODEL_TEXTURES.props) delete window.CUSTOM_MODEL_TEXTURES.props[m.id];
+      else if (m.kind === 'enemy' && window.CUSTOM_MODEL_TEXTURES.enemies) delete window.CUSTOM_MODEL_TEXTURES.enemies[m.outId];
+      this.customTexName = null;
+      this.isCustomTex = false;
+      this.loadTextureForCurrent();
+      this.updateCustomJsBadge();
+    });
+
+    document.getElementById('btnResetObj').addEventListener('click', () => {
+      if (!this.current || !window.CUSTOM_MODELS) return;
+      const m = this.current;
+      if (m.kind === 'skin' && window.CUSTOM_MODELS.skins) {
+        delete window.CUSTOM_MODELS.skins[m.id];
+        delete PlayerGeometryBuilder.cache[m.id];
+      } else if (m.kind === 'prop' && window.CUSTOM_MODELS.props) {
+        delete window.CUSTOM_MODELS.props[m.id];
+        if (m.id === 'crate') SharedGeo.crate = SharedGeo.crateBase;
+        else if (m.id === 'urn') SharedGeo.urn = SharedGeo.urnBase;
+      } else if (m.kind === 'enemy' && window.CUSTOM_MODELS.enemies) {
+        delete window.CUSTOM_MODELS.enemies[m.outId];
+        delete UVAtlasMapper._enemyGeoCache[m.outId];
+      }
+      this.selectModel(Number(document.getElementById('modelSelect').value));
+      this.updateCustomJsBadge();
+    });
+
+    document.getElementById('btnDlObj').addEventListener('click', () => {
+      if (this.current) ModelUVExporter.downloadOBJ(this.current.kind, this.current.id, this.getOptsForCurrent());
+    });
+    document.getElementById('btnDlMtl').addEventListener('click', () => {
+      if (this.current) ModelUVExporter.downloadMTL(this.current.kind, this.current.id, this.getOptsForCurrent());
+    });
+    document.getElementById('btnDlBaseTex').addEventListener('click', () => {
+      if (!this.current) return;
+      const m = this.current;
+      const fname = m.texName || (m.kind === 'skin' ? `skin_${m.id}.png` : (m.kind === 'prop' ? `prop_${m.id}.png` : `enemy_${m.outId}.png`));
+      const baked = bakeFullColorAtlasCanvas(m, 512);
+      baked.toBlob(blob => {
+        if (blob) ModelUVExporter._triggerDownload(blob, fname);
+      }, 'image/png');
+    });
+    document.getElementById('btnDlGuide').addEventListener('click', () => {
+      if (this.current) ModelUVExporter.downloadUVGuide(this.current.kind, this.current.id, this.getOptsForCurrent(), 512);
+    });
+    document.getElementById('btnDlCustomJs').addEventListener('click', () => {
+      const code = ModelUVExporter.serializeCustomModelsJS(window.CUSTOM_MODELS, window.CUSTOM_MODEL_TEXTURES);
+      ModelUVExporter._triggerDownload(new Blob([code], { type: 'application/javascript;charset=utf-8' }), 'custom_models.js');
+    });
+
+    const fileInput = document.getElementById('texFileInput');
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) this.loadUserTextureFile(e.target.files[0]);
+      fileInput.value = '';
+    });
+
+    const objFileInput = document.getElementById('objFileInput');
+    objFileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) this.loadUserOBJFile(e.target.files[0]);
+      objFileInput.value = '';
+    });
+
+    const overlay = document.getElementById('dropOverlay');
+    window.addEventListener('dragover', (e) => { e.preventDefault(); overlay.classList.add('active'); });
+    window.addEventListener('dragleave', (e) => { if (e.relatedTarget === null) overlay.classList.remove('active'); });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      overlay.classList.remove('active');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        Array.from(e.dataTransfer.files).forEach(file => {
+          if (file.name.toLowerCase().endsWith('.obj')) this.loadUserOBJFile(file);
+          else this.loadUserTextureFile(file);
+        });
+      }
+    });
+
+    const c3d = document.getElementById('view3d');
+    c3d.addEventListener('mousedown', (e) => { this.dragging = true; this.lastX = e.clientX; this.lastY = e.clientY; });
+    window.addEventListener('mouseup', () => { this.dragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!this.dragging) return;
+      this.yaw += (e.clientX - this.lastX) * 0.01;
+      this.pitch = Math.max(-0.35, Math.min(1.45, this.pitch + (e.clientY - this.lastY) * 0.008));
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+    });
+    c3d.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      this.dist = Math.max(20, Math.min(340, this.dist + e.deltaY * 0.12));
+    }, { passive: false });
+
+    window.addEventListener('resize', () => this.resize());
+  },
+
+  resize() {
+    const wrap = document.getElementById('viewportWrap');
+    const w = Math.max(300, wrap.clientWidth);
+    const h = Math.max(320, wrap.clientHeight);
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+  },
+
+  loadUserOBJFile(file) {
+    if (!this.current) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const m = this.current;
+      const opts = this.getOptsForCurrent();
+      const converted = ModelUVExporter.parseAndConvertOBJ(reader.result, m.kind, m.id, opts);
+      if (!Object.keys(converted).length) {
+        alert('Nessuna geometria valida trovata nel file .OBJ selezionato.');
+        return;
+      }
+      if (m.kind === 'skin') {
+        window.CUSTOM_MODELS.skins[m.id] = converted;
+        delete PlayerGeometryBuilder.cache[m.id];
+        ModelTextureFactory._skinCache = {};
+      } else if (m.kind === 'prop') {
+        window.CUSTOM_MODELS.props[m.id] = converted;
+        if (m.id === 'crate') SharedGeo.crate = UVAtlasMapper.getCustomPropGeometry('crate', false) || SharedGeo.crateBase;
+        else if (m.id === 'urn') SharedGeo.urn = UVAtlasMapper.getCustomPropGeometry('urn', false) || SharedGeo.urnBase;
+      } else {
+        window.CUSTOM_MODELS.enemies[m.outId] = converted;
+        delete UVAtlasMapper._enemyGeoCache[m.outId];
+        delete ModelTextureFactory._partMapCache[m.outId];
+        ModelTextureFactory._enemyCache = {};
+      }
+      this.currentExport = ModelUVExporter.exportOBJ(m.kind, m.id, opts);
+      if (!this.isCustomTex) this.loadTextureForCurrent();
+      else this.rebuild3D();
+      this.fitCamera();
+      this.renderUVCanvas();
+      this.updateStats();
+      this.updateCustomJsBadge();
+      document.getElementById('fileNote').innerHTML =
+        '<span><strong>Modello .OBJ caricato:</strong> <code>' + file.name + '</code> applicato su <code>' + m.label + '</code>. Clicca <strong>Scarica custom_models.js</strong> e salvalo in <code>www/js/custom_models.js</code> per usarlo nel gioco!</span>';
+    };
+    reader.readAsText(file);
+  },
+
+  loadUserTextureFile(file) {
+    if (!this.current) return;
+    const m = this.current;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUri = reader.result;
+      if (m.kind === 'skin') window.CUSTOM_MODEL_TEXTURES.skins[m.id] = dataUri;
+      else if (m.kind === 'prop') window.CUSTOM_MODEL_TEXTURES.props[m.id] = dataUri;
+      else window.CUSTOM_MODEL_TEXTURES.enemies[m.outId] = dataUri;
+      this.applyDataUriTexture(dataUri, `Custom: ${file.name}`);
+      this.updateCustomJsBadge();
+      document.getElementById('fileNote').innerHTML =
+        '<span><strong>Skin/Texture caricata:</strong> <code>' + file.name + '</code> applicata in veri colori (WYSIWYG) su <code>' + m.label + '</code>. Clicca <strong>Scarica custom_models.js</strong> per salvarla nel gioco!</span>';
+    };
+    reader.readAsDataURL(file);
+  },
+
+  applyDataUriTexture(dataUri, labelPrefix) {
+    const img = new Image();
+    img.onload = () => {
+      const tex = new THREE.Texture(img);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.wrapS = THREE.ClampToEdgeWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.needsUpdate = true;
+      tex._isCustomAtlas = true;
+      this.activeImg = img;
+      this.activeTex = tex;
+      this.isCustomTex = true;
+      this.customTexName = labelPrefix;
+      document.getElementById('texStatusLabel').textContent = `${labelPrefix} (${img.width}×${img.height})`;
+      this.rebuild3D();
+      this.renderUVCanvas();
+    };
+    img.src = dataUri;
+  },
+
+  loadTextureForCurrent() {
+    if (!this.current) return;
+    const m = this.current;
+    const savedCustom = m.kind === 'skin'
+      ? (window.CUSTOM_MODEL_TEXTURES.skins && window.CUSTOM_MODEL_TEXTURES.skins[m.id])
+      : (m.kind === 'prop'
+        ? (window.CUSTOM_MODEL_TEXTURES.props && window.CUSTOM_MODEL_TEXTURES.props[m.id])
+        : (window.CUSTOM_MODEL_TEXTURES.enemies && window.CUSTOM_MODEL_TEXTURES.enemies[m.outId]));
+    if (savedCustom) {
+      this.applyDataUriTexture(savedCustom, 'Custom (da custom_models.js)');
+      return;
+    }
+
+    const bakedCanvas = bakeFullColorAtlasCanvas(m, 512);
+    const tex = new THREE.CanvasTexture(bakedCanvas);
+    tex.encoding = THREE.sRGBEncoding;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.needsUpdate = true;
+    tex._isCustomAtlas = true;
+    this.activeImg = bakedCanvas;
+    this.activeTex = tex;
+    this.isCustomTex = false;
+    this.customTexName = null;
+    document.getElementById('texStatusLabel').textContent = `Base gioco 512×512 (${m.texName})`;
+    this.rebuild3D();
+    this.renderUVCanvas();
+  },
+
+  selectModel(idx) {
+    this.current = this.models[idx] || this.models[0];
+    const m = this.current;
+    this.currentExport = ModelUVExporter.exportOBJ(m.kind, m.id, this.getOptsForCurrent());
+    this.loadTextureForCurrent();
+    this.fitCamera();
+    this.updateStats();
+  },
+
+  fitCamera() {
+    if (!this.holder) return;
+    const box = new THREE.Box3().setFromObject(this.holder);
+    const sz = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(sz);
+    box.getCenter(center);
+    const maxDim = Math.max(sz.x, sz.y, sz.z, 20);
+    this.dist = maxDim * 2.15;
+    this.targetY = Number.isFinite(center.y) ? center.y : 20;
+  },
+
+  rebuild3D() {
+    while (this.holder.children.length) this.holder.remove(this.holder.children[0]);
+    this.activeTotem = null;
+    if (!this.current) return;
+
+    const useWhite = document.getElementById('chkWhite').checked;
+    const useWire = document.getElementById('chkWire').checked;
+    const forceAll = document.getElementById('chkForceAllTex').checked;
+    const tex = this.activeTex || CHAR_GRUNGE_TEX;
+    const trueColor = !!(tex && tex._isCustomAtlas) || useWhite;
+
+    if (this.current.kind === 'skin') {
+      const skin = SkinSystem.skins.find(s => s.id === this.current.id) || SkinSystem.skins[0];
+      SkinSystem.selectedId = skin.id;
+      const bodyCol = trueColor ? 0xffffff : skin.colors.body;
+      const gemMat = new THREE.MeshPhongMaterial({ color: 0xffdd33, emissive: 0xffaa00, emissiveIntensity: 0.7, wireframe: useWire });
+      const bodyMat = new THREE.MeshStandardMaterial({ color: bodyCol, roughness: 0.6, metalness: 0.12, map: tex, wireframe: useWire });
+      const parts = ModelFactory.buildPlayer(bodyMat, gemMat);
+
+      if (trueColor) {
+        parts.body.material.color.setHex(0xffffff);
+        parts.head.material.color.setHex(0xffffff);
+        if (parts.head.material.emissive) {
+          parts.head.material.emissive.setHex(0x000000);
+          parts.head.material.emissiveIntensity = 0.0;
+        }
+        parts.scarf.material.color.setHex(0xffffff);
+        parts.staff.material.color.setHex(0xffffff);
+        if (parts.headAccentMesh) parts.headAccentMesh.material = isStarterHatSkin(skin) ? parts.body.material : parts.staffGem.material;
+        if (parts.hatBandMesh) parts.hatBandMesh.material = parts.scarf.material;
+      } else {
+        applySkinMaterials(parts, skin);
+      }
+      parts.group.traverse(c => {
+        if (c.isMesh && c.material) {
+          c.material.wireframe = useWire;
+          if (c !== parts.auraMesh && c.material !== gemMat && !c.material.transparent) {
+            c.material.map = tex;
+            c.material.needsUpdate = true;
+          }
+        }
+      });
+      this.holder.add(parts.group);
+    } else if (this.current.kind === 'prop') {
+      const m = this.current;
+      if (m.id.startsWith('totem_')) {
+        const elem = m.id.slice(6);
+        const built = ModelFactory.buildTotem(elem, { overrideTex: tex, trueColor: true, wireframe: useWire });
+        this.activeTotem = built;
+        this.holder.add(built.group);
+      } else if (m.id.startsWith('pet_')) {
+        const petGrp = ModelFactory.buildRelicPet(m.id, { overrideTex: tex, trueColor: true, wireframe: useWire });
+        petGrp.position.y = 14;
+        this.holder.add(petGrp);
+      } else {
+        let geo = null;
+        let baseY = 0;
+        let mat = null;
+        if (m.id === 'crate') {
+          geo = UVAtlasMapper.getCustomPropGeometry('crate', false) || SharedGeo.crateBase;
+          baseY = 12;
+          mat = new THREE.MeshPhongMaterial({ color: 0xffffff, map: tex, shininess: 16, flatShading: true, wireframe: useWire });
+        } else if (m.id === 'urn') {
+          geo = UVAtlasMapper.getCustomPropGeometry('urn', false) || SharedGeo.urnBase;
+          baseY = 17;
+          mat = new THREE.MeshPhongMaterial({ color: 0xffffff, map: tex, shininess: 32, flatShading: true, wireframe: useWire });
+        } else if (m.id === 'obelisk' || m.id.startsWith('obelisk_')) {
+          geo = UVAtlasMapper.getCustomPropGeometry(m.id, true) || UVAtlasMapper.getCustomPropGeometry('obelisk', true) || createObeliskGeometry(true);
+          baseY = 0;
+          mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78, metalness: 0.22, map: tex, vertexColors: false, wireframe: useWire });
+        } else if (m.id === 'portal' || m.id.startsWith('portal_')) {
+          geo = UVAtlasMapper.getCustomPropGeometry(m.id, false) || UVAtlasMapper.getCustomPropGeometry('portal', false) || createPortalFrameGeometry(true);
+          baseY = 0;
+          mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.80, metalness: 0.24, map: tex, wireframe: useWire });
+        } else if (m.id.startsWith('env_')) {
+          const bIdx = m.id === 'env_lava' ? 1 : (m.id === 'env_ice' ? 2 : 0);
+          geo = createBiomeDecorGeometry(bIdx, false);
+          baseY = 2;
+          mat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, roughness: 0.85, metalness: 0.08, vertexColors: false, flatShading: true, wireframe: useWire });
+        }
+        if (geo && mat) {
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.y = baseY;
+          this.holder.add(mesh);
+        }
+      }
+    } else {
+      const m = this.current;
+      const col = trueColor ? 0xffffff : (ENEMY_COLORS[m.outId] || 0x888888);
+      const previewTex = forceAll ? tex : Object.assign(tex.clone(), { _isCustomAtlas: false });
+      if (!forceAll) previewTex.needsUpdate = true;
+      const mat = new THREE.MeshPhongMaterial({ color: col, shininess: 35, map: previewTex, wireframe: useWire });
+      const built = ModelFactory.buildEnemy(m.id, m.size, mat, m.bossElement ? { bossElement: m.bossElement } : null);
+      if (useWire) {
+        built.group.traverse(c => {
+          if (c.isMesh && c.material && c.material.blending !== THREE.AdditiveBlending) {
+            c.material = c.material.clone();
+            c.material.wireframe = true;
+          }
+        });
+      }
+      this.holder.add(built.group);
+    }
+  },
+
+  renderUVCanvas() {
+    const canvas = document.getElementById('uvCanvas');
+    const ctx = canvas.getContext('2d');
+    const S = 512;
+    const showOverlay = document.getElementById('chkShowOverlay').checked;
+    const guideOnly = document.getElementById('chkGuideOnly').checked;
+
+    ctx.clearRect(0, 0, S, S);
+    if (!guideOnly && this.activeImg) {
+      ctx.drawImage(this.activeImg, 0, 0, S, S);
+      if (showOverlay && this.currentExport) {
+        this.drawTransparentWireOverlay(ctx, this.currentExport.groups, S);
+      }
+    } else if (this.currentExport) {
+      ModelUVExporter.renderUVGuideToCtx(ctx, this.currentExport.groups, S, this.currentExport.baseFile);
+    }
+  },
+
+  drawTransparentWireOverlay(ctx, groups, S) {
+    const isTotem = groups && groups.length > 0 && groups.some(g => g.name === 'shaft' || g.name === 'pedestal');
+    const isProp = !isTotem && groups && groups.length > 0 && groups.every(g => g.quadrant === 'prop');
+    const propName = isProp ? (groups[0] && groups[0].name) : '';
+    const qDefs = isTotem
+      ? [
+          { name: 'FUSTO TOTEM',       x: 0,     y: 0,     w: S / 2, h: S / 2, stroke: 'rgba(56,189,248,0.88)' },
+          { name: 'CORONA / BRACIERE', x: S / 2, y: 0,     w: S / 2, h: S / 2, stroke: 'rgba(244,114,182,0.88)' },
+          { name: 'PIEDISTALLO',       x: 0,     y: S / 2, w: S / 2, h: S / 2, stroke: 'rgba(167,139,250,0.88)' },
+          { name: 'FREGI / NUCLEO',    x: S / 2, y: S / 2, w: S / 2, h: S / 2, stroke: 'rgba(52,211,153,0.88)' }
+        ]
+      : (isProp
+          ? (propName === 'crate'
+              ? [
+                  { name: 'FACCIA LEGNO',     x: 0,        y: 0,        w: S * 0.74, h: S * 0.74, stroke: 'rgba(250,204,21,0.88)' },
+                  { name: 'MONTANTI',         x: S * 0.76, y: 0,        w: S * 0.24, h: S * 0.74, stroke: 'rgba(56,189,248,0.88)' },
+                  { name: 'TRAVERSE METALLO', x: 0,        y: S * 0.76, w: S * 0.74, h: S * 0.24, stroke: 'rgba(52,211,153,0.88)' },
+                  { name: 'ANGOLI',           x: S * 0.76, y: S * 0.76, w: S * 0.24, h: S * 0.24, stroke: 'rgba(244,114,182,0.88)' }
+                ]
+              : (propName && propName.startsWith('portal')
+                  ? [
+                      { name: 'ARCO PORTALE', x: 0,        y: 0,        w: S,        h: S * 0.26, stroke: 'rgba(56,189,248,0.88)' },
+                      { name: 'PILASTRI',     x: 0,        y: S * 0.28, w: S * 0.48, h: S * 0.42, stroke: 'rgba(167,139,250,0.88)' },
+                      { name: 'CAPITELLI',    x: S * 0.52, y: S * 0.28, w: S * 0.48, h: S * 0.42, stroke: 'rgba(244,114,182,0.88)' },
+                      { name: 'PIEDISTALLO',  x: 0,        y: S * 0.72, w: S,        h: S * 0.28, stroke: 'rgba(250,204,21,0.88)' }
+                    ]
+                  : (propName && propName.startsWith('env_')
+                      ? [
+                          { name: 'MASSO PRINCIPALE', x: 0,     y: 0,     w: S,     h: S / 2, stroke: 'rgba(56,189,248,0.88)' },
+                          { name: 'ROCCIA SX',        x: 0,     y: S / 2, w: S / 2, h: S / 2, stroke: 'rgba(250,204,21,0.88)' },
+                          { name: 'ROCCIA DX',        x: S / 2, y: S / 2, w: S / 2, h: S / 2, stroke: 'rgba(52,211,153,0.88)' }
+                        ]
+                      : [
+                          { name: 'OGGETTO / PROP UV (0..1)', x: 0, y: 0, w: S, h: S, stroke: 'rgba(250,204,21,0.85)' }
+                        ])))
+          : [
+              { name: 'CORPO',     x: 0,     y: 0,     w: S / 2, h: S / 2, stroke: 'rgba(56,189,248,0.85)' },
+              { name: 'TESTA',     x: S / 2, y: 0,     w: S / 2, h: S / 2, stroke: 'rgba(244,114,182,0.85)' },
+              { name: 'ACCESSORI', x: 0,     y: S / 2, w: S / 2, h: S / 2, stroke: 'rgba(167,139,250,0.85)' },
+              { name: 'ARMA / ARTI', x: S / 2, y: S / 2, w: S / 2, h: S / 2, stroke: 'rgba(52,211,153,0.85)' }
+            ]);
+    qDefs.forEach(q => {
+      ctx.strokeStyle = q.stroke;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(q.x + 1, q.y + 1, q.w - 2, q.h - 2);
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillStyle = q.stroke;
+      ctx.fillText(q.name, q.x + 6, q.y + 15);
+    });
+    const showLabels = document.getElementById('chkShowLabels') && document.getElementById('chkShowLabels').checked;
+    const palette = ['#38bdf8', '#f472b6', '#facc15', '#34d399', '#a78bfa', '#fb923c', '#2dd4bf', '#f87171'];
+    groups.forEach((grp, gi) => {
+      const isLum = !!grp.luminous;
+      const col = isLum ? '#94a3b8' : palette[gi % palette.length];
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = isLum ? 0.7 : 0.95;
+      ctx.globalAlpha = isLum ? 0.45 : 0.88;
+      if (isLum && ctx.setLineDash) ctx.setLineDash([3, 3]);
+      let minU = 1, maxU = 0, minV = 1, maxV = 0;
+      for (const tr of grp.triangles) {
+        for (let k = 0; k < 6; k += 2) {
+          if (tr[k] < minU) minU = tr[k]; if (tr[k] > maxU) maxU = tr[k];
+          if (tr[k + 1] < minV) minV = tr[k + 1]; if (tr[k + 1] > maxV) maxV = tr[k + 1];
+        }
+        ctx.beginPath();
+        ctx.moveTo(tr[0] * S, (1 - tr[1]) * S);
+        ctx.lineTo(tr[2] * S, (1 - tr[3]) * S);
+        ctx.lineTo(tr[4] * S, (1 - tr[5]) * S);
+        ctx.closePath();
+        ctx.stroke();
+      }
+      ctx.restore();
+      if (showLabels && grp.triangles.length > 0) {
+        const lx = minU * S + 3;
+        const ly = (1 - maxV) * S + 11;
+        const lbl = isLum ? (grp.name + ' [LUM]') : grp.name;
+        ctx.font = 'bold 9.5px monospace';
+        ctx.fillStyle = 'rgba(10,15,28,0.84)';
+        const tw = ctx.measureText(lbl).width;
+        ctx.fillRect(lx - 2, ly - 9, tw + 4, 12);
+        ctx.fillStyle = isLum ? '#cbd5e1' : col;
+        ctx.fillText(lbl, lx, ly);
+      }
+    });
+  },
+
+  updateStats() {
+    if (!this.currentExport) return;
+    const e = this.currentExport;
+    const m = this.current;
+    const hasCustomObj = m.kind === 'skin'
+      ? !!(window.CUSTOM_MODELS.skins && window.CUSTOM_MODELS.skins[m.id])
+      : (m.kind === 'prop'
+        ? !!(window.CUSTOM_MODELS.props && window.CUSTOM_MODELS.props[m.id])
+        : !!(window.CUSTOM_MODELS.enemies && window.CUSTOM_MODELS.enemies[m.outId]));
+    const hasCustomTex = m.kind === 'skin'
+      ? !!(window.CUSTOM_MODEL_TEXTURES.skins && window.CUSTOM_MODEL_TEXTURES.skins[m.id])
+      : (m.kind === 'prop'
+        ? !!(window.CUSTOM_MODEL_TEXTURES.props && window.CUSTOM_MODEL_TEXTURES.props[m.id])
+        : !!(window.CUSTOM_MODEL_TEXTURES.enemies && window.CUSTOM_MODEL_TEXTURES.enemies[m.outId]));
+    const lumBadge = (e.luminousCount > 0) ? ` (+${e.luminousCount} glow in .OBJ)` : '';
+    document.getElementById('statsBox').innerHTML =
+      `<div>Modello: <strong>${e.baseFile}</strong>${hasCustomObj ? ' <span style="color:#fbbf24">[OBJ Custom]</span>' : ''}</div>` +
+      `<div>Texture MTL: <strong>${e.texName}</strong>${hasCustomTex ? ' <span style="color:#34d399">[PNG Custom]</span>' : ''}</div>` +
+      `<div>Gruppi UV: <strong>${e.groups.length}</strong>${lumBadge}</div>` +
+      `<div>Triangoli / Vertici: <strong>${e.triangleCount} / ${e.vertexCount}</strong></div>`;
+  },
+
+  loop() {
+    requestAnimationFrame(() => this.loop());
+    const t = performance.now() * 0.001;
+    InteractiveGrassSystem.uniforms.uTime.value = t;
+    if (this.activeTotem && this.activeTotem.corePivot) {
+      this.activeTotem.corePivot.rotation.y = t * 1.4;
+      this.activeTotem.corePivot.position.y = 43.5 + Math.sin(t * 2.8) * 1.6;
+    }
+    if (document.getElementById('chkRotate').checked && !this.dragging) {
+      this.yaw += 0.006;
+    }
+    const targetY = Number.isFinite(this.targetY)
+      ? this.targetY
+      : (this.current && this.current.kind === 'enemy' && this.current.id === 'boss' ? 52 : 20);
+    const cx = Math.sin(this.yaw) * Math.cos(this.pitch) * this.dist;
+    const cy = targetY + Math.sin(this.pitch) * this.dist;
+    const cz = Math.cos(this.yaw) * Math.cos(this.pitch) * this.dist;
+    this.camera.position.set(cx, cy, cz);
+    this.camera.lookAt(0, targetY, 0);
+    this.renderer.render(this.scene, this.camera);
+  }
+};
+
+window.addEventListener('DOMContentLoaded', () => StudioApp.init());
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="48%" r="60%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="55%" stop-color="#0b1124"/>
+      <stop offset="100%" stop-color="#03050c"/>
+    </radialGradient>
+    <linearGradient id="goldFrame" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="cyanMask" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="violetMask" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fae8ff"/>
+      <stop offset="50%" stop-color="#c084fc"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </linearGradient>
+    <linearGradient id="prismBeam" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#ffffff" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#fef08a" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#e879f9" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="2.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="128" height="128" rx="18" fill="url(#bg)"/>
+  <circle cx="64" cy="64" r="48" fill="none" stroke="url(#goldFrame)" stroke-width="2.5" stroke-opacity="0.45"/>
+  <polygon points="64,12 110,38 110,90 64,116 18,90 18,38" fill="none" stroke="url(#goldFrame)" stroke-width="2" stroke-opacity="0.55"/>
+
+  <!-- Onde olografiche speculari -->
+  <path d="M22,52 C14,60 14,68 22,76" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+  <path d="M106,52 C114,60 114,68 106,76" fill="none" stroke="#c084fc" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Lato sinistro Ciano (Scudo / Ologramma) -->
+  <g filter="url(#glow)">
+    <path d="M62,28 C44,30 33,44 33,63 C33,82 44,97 62,100 L62,82 L50,74 L55,61 L44,53 L62,43 Z" fill="url(#cyanMask)" opacity="0.95"/>
+    <polygon points="44,57 54,53 51,62" fill="#ffffff"/>
+    <path d="M40,86 L56,89" stroke="#bae6fd" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Lato destro Viola/Oro (Ascensione / Eco) -->
+  <g filter="url(#glow)">
+    <path d="M66,28 C84,30 95,44 95,63 C95,82 84,97 66,100 L66,82 L78,74 L73,61 L84,53 L66,43 Z" fill="url(#violetMask)" opacity="0.95"/>
+    <polygon points="84,57 74,53 77,62" fill="#fef08a"/>
+    <path d="M88,86 L72,89" stroke="#f5d0fe" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Cornice specchio e raggio prismatico centrale -->
+  <polygon points="64,20 75,32 64,44 53,32" fill="none" stroke="url(#goldFrame)" stroke-width="2.6"/>
+  <rect x="61.5" y="16" width="5" height="96" rx="2.5" fill="url(#prismBeam)" filter="url(#glow)"/>
+  <circle cx="64" cy="64" r="7" fill="#ffffff" stroke="#fbbf24" stroke-width="2.5" filter="url(#glow)"/>
+  <circle cx="64" cy="32" r="2.8" fill="#fef08a"/>
+  <circle cx="64" cy="96" r="2.8" fill="#38bdf8"/>
+</svg>
