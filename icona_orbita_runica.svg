@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <radialGradient id="orBg" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#1e1b4b"/>
+      <stop offset="58%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#05070e"/>
+    </radialGradient>
+    <radialGradient id="orCoreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#a855f7" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="orOrbA" cx="35%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </radialGradient>
+    <radialGradient id="orOrbB" cx="35%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#e879f9"/>
+      <stop offset="100%" stop-color="#7e22ce"/>
+    </radialGradient>
+  </defs>
+  <rect width="128" height="128" rx="20" fill="url(#orBg)"/>
+  <circle cx="64" cy="64" r="50" fill="url(#orCoreGlow)"/>
+  <!-- Outer orbital paths -->
+  <ellipse cx="64" cy="64" rx="46" ry="22" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-dasharray="10 6" transform="rotate(-28 64 64)" opacity="0.85"/>
+  <ellipse cx="64" cy="64" rx="46" ry="22" fill="none" stroke="#c084fc" stroke-width="2.2" transform="rotate(-28 64 64)" opacity="0.45"/>
+  <circle cx="64" cy="64" r="34" fill="none" stroke="#f8fafc" stroke-width="1.2" stroke-dasharray="3 7" opacity="0.35"/>
+  <!-- Central arcane diamond mark -->
+  <polygon points="64,46 76,64 64,82 52,64" fill="#0f172a" stroke="#e2e8f0" stroke-width="2.4" stroke-linejoin="round"/>
+  <polygon points="64,53 71,64 64,75 57,64" fill="#38bdf8" opacity="0.75"/>
+  <!-- Orbiting Rune Sphere 1 (top-right) -->
+  <g transform="translate(96 42)">
+    <circle r="19" fill="#38bdf8" opacity="0.22"/>
+    <ellipse rx="16" ry="6.5" fill="none" stroke="#bae6fd" stroke-width="2.2" transform="rotate(32)"/>
+    <circle r="11" fill="url(#orOrbA)" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="-3" cy="-3" r="3" fill="#ffffff" opacity="0.9"/>
+  </g>
+  <!-- Orbiting Rune Sphere 2 (bottom-left) -->
+  <g transform="translate(32 86)">
+    <circle r="19" fill="#e879f9" opacity="0.22"/>
+    <ellipse rx="16" ry="6.5" fill="none" stroke="#f5d0fe" stroke-width="2.2" transform="rotate(32)"/>
+    <circle r="11" fill="url(#orOrbB)" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="-3" cy="-3" r="3" fill="#ffffff" opacity="0.9"/>
+  </g>
+</svg>
