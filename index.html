@@ -688,7 +688,7 @@
         <div class="absolute top-[19%] right-3 sm:top-[21%] sm:right-5 flex flex-col items-end gap-2 pointer-events-none z-50" style="margin-right: env(safe-area-inset-right);">
 
             <div id="combo-container" class="transition-all duration-300 opacity-0 translate-x-12">
-                <div id="combo-panel" class="relative hud-panel p-2.5 sm:p-3 flex flex-col items-end w-[122px] sm:w-[152px] transition-colors duration-200 overflow-hidden">
+                <div id="combo-panel" class="relative hud-panel px-2.5 py-2 sm:px-3 sm:py-2.5 flex flex-col items-end w-[144px] sm:w-[168px] transition-colors duration-200 overflow-hidden">
                     <div class="absolute top-0 right-0 w-2 h-full bg-slate-950 border-l border-white/15">
                         <div id="combo-bar" class="absolute bottom-0 w-full h-full bg-yellow-400 transition-transform duration-100 ease-linear"></div>
                     </div>
@@ -701,23 +701,24 @@
             </div>
 
             <div id="essence-hud" class="transition-all duration-300 opacity-0">
-                <div id="essence-panel" class="relative hud-panel hud-panel-purple px-2.5 py-2.5 sm:px-3 sm:py-3 flex flex-col items-end w-[138px] sm:w-[172px] overflow-hidden transition-all duration-200">
+                <div id="essence-panel" class="relative hud-panel hud-panel-purple px-2.5 py-2 sm:px-3 sm:py-2.5 flex flex-col items-end w-[144px] sm:w-[168px] overflow-hidden transition-all duration-200">
                     <div class="absolute top-0 right-0 w-2 h-full bg-slate-950 border-l border-white/15 z-0">
                         <div id="essence-timer" class="absolute bottom-0 w-full h-full bg-gradient-to-t from-purple-400 to-white transition-transform duration-100 ease-linear" style="transform: scaleY(0);"></div>
                     </div>
-                    <div class="flex items-center justify-end gap-1.5 sm:gap-2 mb-0.5 w-full pr-3 sm:pr-4 relative z-10">
+                    <div class="flex items-center justify-end gap-1.5 sm:gap-2 w-full pr-3 sm:pr-4 relative z-10">
                         <div class="stack-dot stack-dot-old" id="stack-1" title="Essenza 1"></div>
                         <span class="text-[8px] text-white/30 font-black select-none">›</span>
                         <div class="stack-dot stack-dot-old" id="stack-2" title="Essenza 2"></div>
                         <span class="text-[8px] text-white/30 font-black select-none">›</span>
                         <div class="stack-dot stack-dot-main" id="stack-3" title="Essenza attiva"></div>
                     </div>
-                    <div id="overdrive-text" class="font-display font-black text-[9px] sm:text-[11px] text-white hidden tracking-widest uppercase leading-none mt-1.5 pr-3 sm:pr-4 relative z-10">OVERDRIVE</div>
+                    <div id="essence-totem-tag" class="essence-totem-tag hidden pr-3 sm:pr-4 relative z-10"></div>
+                    <div id="overdrive-text" class="hidden">OVERDRIVE</div>
                 </div>
             </div>
         </div>
 
-        <button id="btn-totem" onclick="if(Game.state === 'PLAYING' && Game.player) Game.player.activateTotem();" class="hud-skill-btn absolute bottom-[138px] right-[102px] w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-slate-600 text-slate-300 hover:text-white font-black text-xs pointer-events-auto flex items-center justify-center touch-none group opacity-75">
+        <button id="btn-totem" onclick="if(Game.state === 'PLAYING' && Game.player) Game.player.activateTotem();" class="hud-skill-btn hud-skill-inactive absolute bottom-[138px] right-[102px] w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-slate-600 text-slate-300 hover:text-white font-black text-xs pointer-events-auto flex items-center justify-center touch-none group">
             <div class="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
                 <div id="btn-totem-fill" class="absolute bottom-0 left-0 w-full h-full bg-gradient-to-t from-slate-700/75 to-slate-400/75 transition-transform duration-150 pointer-events-none" style="transform: scaleY(0);"></div>
             </div>
@@ -729,6 +730,8 @@
                 <circle cx="12" cy="12.5" r="1.4" fill="currentColor" stroke="none"/>
                 <path d="M12 2.5v2.5"/>
             </svg>
+            <div id="btn-totem-cd" class="hud-skill-cd hidden"></div>
+            <div id="btn-totem-tier" class="hud-totem-tier hidden"></div>
             <span class="absolute -top-5 text-[10px] text-gray-300 font-bold hidden lg:block tracking-widest whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">Q</span>
         </button>
 
@@ -737,6 +740,7 @@
                 <div id="btn-dash-fill" class="absolute bottom-0 left-0 w-full h-full bg-gradient-to-t from-amber-600/75 to-yellow-300/75 transition-transform duration-100 pointer-events-none" style="transform: scaleY(0);"></div>
             </div>
             <i class="fa-solid fa-bolt text-xl sm:text-2xl relative z-10"></i>
+            <div id="btn-dash-cd" class="hud-skill-cd hidden"></div>
             <span class="absolute -top-5 text-[10px] text-gray-300 font-bold hidden lg:block tracking-widest whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">SPAZIO</span>
         </button>
 
@@ -745,14 +749,16 @@
                 <div id="btn-shield-fill" class="absolute bottom-0 left-0 w-full h-full bg-gradient-to-t from-blue-600/75 to-cyan-300/75 transition-transform duration-150 pointer-events-none" style="transform: scaleY(0);"></div>
             </div>
             <i class="fa-solid fa-shield text-xl sm:text-2xl relative z-10"></i>
+            <div id="btn-shield-cd" class="hud-skill-cd hidden"></div>
             <span class="absolute -top-5 text-[10px] text-gray-300 font-bold hidden lg:block tracking-widest whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">SHIFT</span>
         </button>
 
-        <button id="btn-ult" onclick="if(Game.state === 'PLAYING') Game.activateUltimate();" class="hud-skill-btn absolute bottom-[144px] right-[36px] w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-slate-600 text-purple-200 hover:text-white font-black text-xs pointer-events-auto flex items-center justify-center touch-none group">
+        <button id="btn-ult" onclick="if(Game.state === 'PLAYING') Game.activateUltimate();" class="hud-skill-btn hud-skill-inactive absolute bottom-[144px] right-[36px] w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-slate-600 text-purple-200 hover:text-white font-black text-xs pointer-events-auto flex items-center justify-center touch-none group">
             <div class="absolute inset-0 rounded-full overflow-hidden pointer-events-none">
                 <div id="btn-ult-fill" class="absolute bottom-0 left-0 w-full h-full bg-gradient-to-t from-purple-900/85 via-purple-600/80 to-fuchsia-400/85 transition-transform duration-150 pointer-events-none" style="transform: scaleY(0);"></div>
             </div>
             <i class="fa-solid fa-angles-up text-xl sm:text-2xl relative z-10 leading-none"></i>
+            <div id="btn-ult-cd" class="hud-skill-cd hidden"></div>
             <span class="absolute -top-5 text-[10px] text-gray-300 font-bold hidden lg:block tracking-widest whitespace-nowrap drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]">TASTO DX</span>
         </button>
     </div>
